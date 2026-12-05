@@ -21,7 +21,6 @@
 
   <nav class="navbar">
     <a href="#home">প্রচ্ছদ</a>
-    <a href="#breaking">ব্রেকিং নিউজ</a>
     <a href="#categories">বিভাগ</a>
     <a href="#articles">প্রকাশনা</a>
     <a href="#gallery">গ্যালারি</a>
@@ -36,12 +35,6 @@
 
 <main class="container" id="home">
 
-  <!-- Breaking News -->
-  <section id="breaking" class="breaking-section">
-    <h2>ব্রেকিং নিউজ</h2>
-    <p id="breakingText"></p>
-  </section>
-
   <!-- Introduction -->
   <section class="intro">
     <h2>ইদরাশ</h2>
@@ -55,7 +48,6 @@
     </div>
 
     <div class="category-list">
-      <a href="#articles" data-category="রাজনীতি">রাজনীতি</a>
       <a href="#articles" data-category="ইতিহাস">ইতিহাস</a>
       <a href="#articles" data-category="মতামত">মতামত</a>
       <a href="#articles" data-category="সমাজ">সমাজ</a>
@@ -111,7 +103,6 @@
 
         <select id="articleCategory" required>
           <option value="সাধারণ">সাধারণ</option>
-          <option value="রাজনীতি">রাজনীতি</option>
           <option value="ইতিহাস">ইতিহাস</option>
           <option value="মতামত">মতামত</option>
           <option value="সমাজ">সমাজ</option>
@@ -142,10 +133,7 @@
 
       <form id="galleryForm">
 
-        <input
-          id="galleryId"
-          type="hidden"
-        >
+        <input id="galleryId" type="hidden">
 
         <input
           id="galleryTitle"
@@ -178,10 +166,7 @@
 
       <form id="videoForm">
 
-        <input
-          id="videoId"
-          type="hidden"
-        >
+        <input id="videoId" type="hidden">
 
         <input
           id="videoTitle"
