@@ -1,0 +1,285 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="author" content="Rashidul islam">
+  <meta name="theme-color" content="#17212b">
+
+  <title>ইদরাশ | IDRASH</title>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header class="header">
+  <div class="brand">
+    <h1>ইদরাশ</h1>
+  </div>
+
+  <nav class="navbar">
+    <a href="#home">প্রচ্ছদ</a>
+    <a href="#breaking">ব্রেকিং নিউজ</a>
+    <a href="#categories">বিভাগ</a>
+    <a href="#articles">প্রকাশনা</a>
+    <a href="#gallery">গ্যালারি</a>
+    <a href="#multimedia">ভিডিও</a>
+    <a href="#about">সম্পর্কে</a>
+
+    <button id="adminToggle" type="button">
+      Admin Login
+    </button>
+  </nav>
+</header>
+
+<main class="container" id="home">
+
+  <!-- Breaking News -->
+  <section id="breaking" class="breaking-section">
+    <h2>ব্রেকিং নিউজ</h2>
+    <p id="breakingText"></p>
+  </section>
+
+  <!-- Introduction -->
+  <section class="intro">
+    <h2>ইদরাশ</h2>
+    <p id="introText"></p>
+  </section>
+
+  <!-- Categories -->
+  <section id="categories" class="section">
+    <div class="section-title">
+      <h2>বিভাগসমূহ</h2>
+    </div>
+
+    <div class="category-list">
+      <a href="#articles" data-category="রাজনীতি">রাজনীতি</a>
+      <a href="#articles" data-category="ইতিহাস">ইতিহাস</a>
+      <a href="#articles" data-category="মতামত">মতামত</a>
+      <a href="#articles" data-category="সমাজ">সমাজ</a>
+      <a href="#articles" data-category="সংস্কৃতি">সংস্কৃতি</a>
+      <a href="#articles" data-category="সাধারণ">সাধারণ</a>
+    </div>
+  </section>
+
+  <!-- Admin Panel -->
+  <section id="adminPanel" class="admin-panel" hidden>
+
+    <h2>Admin Panel</h2>
+
+    <!-- Login -->
+    <form id="loginForm">
+      <input
+        id="loginEmail"
+        type="email"
+        placeholder="Admin Email"
+        required
+      >
+
+      <input
+        id="loginPassword"
+        type="password"
+        placeholder="Password"
+        required
+      >
+
+      <button type="submit">Login</button>
+    </form>
+
+    <button id="logoutBtn" type="button" hidden>
+      Logout
+    </button>
+
+    <!-- Admin Editor -->
+    <div id="editorArea" hidden>
+
+      <!-- Article Form -->
+      <h3 id="editorHeading">নতুন লেখা প্রকাশ</h3>
+
+      <form id="articleForm">
+
+        <input id="articleId" type="hidden">
+
+        <input
+          id="articleTitle"
+          type="text"
+          placeholder="লেখার শিরোনাম"
+          required
+        >
+
+        <select id="articleCategory" required>
+          <option value="সাধারণ">সাধারণ</option>
+          <option value="রাজনীতি">রাজনীতি</option>
+          <option value="ইতিহাস">ইতিহাস</option>
+          <option value="মতামত">মতামত</option>
+          <option value="সমাজ">সমাজ</option>
+          <option value="সংস্কৃতি">সংস্কৃতি</option>
+          <option value="অন্যান্য">অন্যান্য</option>
+        </select>
+
+        <textarea
+          id="articleBody"
+          placeholder="তোমার লেখা এখানে লিখো..."
+          required
+        ></textarea>
+
+        <button id="publishBtn" type="submit">
+          প্রকাশ করুন
+        </button>
+
+        <button id="cancelEditBtn" type="button" hidden>
+          বাতিল
+        </button>
+
+      </form>
+
+      <hr>
+
+      <!-- Gallery Form -->
+      <h3>গ্যালারিতে ছবি যোগ</h3>
+
+      <form id="galleryForm">
+
+        <input
+          id="galleryId"
+          type="hidden"
+        >
+
+        <input
+          id="galleryTitle"
+          type="text"
+          placeholder="ছবির নাম"
+          required
+        >
+
+        <input
+          id="galleryImageUrl"
+          type="url"
+          placeholder="ছবির সরাসরি লিংক"
+          required
+        >
+
+        <button id="gallerySubmitBtn" type="submit">
+          ছবি প্রকাশ করুন
+        </button>
+
+        <button id="galleryCancelBtn" type="button" hidden>
+          বাতিল
+        </button>
+
+      </form>
+
+      <hr>
+
+      <!-- Video Form -->
+      <h3>মাল্টিমিডিয়ায় ভিডিও যোগ</h3>
+
+      <form id="videoForm">
+
+        <input
+          id="videoId"
+          type="hidden"
+        >
+
+        <input
+          id="videoTitle"
+          type="text"
+          placeholder="ভিডিওর নাম"
+          required
+        >
+
+        <input
+          id="videoUrl"
+          type="url"
+          placeholder="YouTube ভিডিও লিংক"
+          required
+        >
+
+        <button id="videoSubmitBtn" type="submit">
+          ভিডিও প্রকাশ করুন
+        </button>
+
+        <button id="videoCancelBtn" type="button" hidden>
+          বাতিল
+        </button>
+
+      </form>
+
+    </div>
+
+    <p id="statusMessage"></p>
+
+  </section>
+
+  <!-- Articles -->
+  <section id="articles" class="section">
+
+    <div class="section-title">
+      <h2>প্রকাশনা</h2>
+
+      <input
+        id="searchInput"
+        type="search"
+        placeholder="লেখা খুঁজুন..."
+      >
+    </div>
+
+    <div id="articlesGrid" class="articles-grid">
+      <p>প্রকাশিত লেখা লোড হচ্ছে...</p>
+    </div>
+
+  </section>
+
+  <!-- Gallery -->
+  <section id="gallery" class="section gallery-section">
+
+    <div class="section-title">
+      <h2>ছবির গ্যালারি</h2>
+    </div>
+
+    <div id="galleryGrid" class="gallery-grid">
+      <p>ছবি লোড হচ্ছে...</p>
+    </div>
+
+  </section>
+
+  <!-- Multimedia -->
+  <section id="multimedia" class="section multimedia-section">
+
+    <div class="section-title">
+      <h2>মাল্টিমিডিয়া</h2>
+    </div>
+
+    <div id="videoGrid" class="video-grid">
+      <p>ভিডিও লোড হচ্ছে...</p>
+    </div>
+
+  </section>
+
+  <!-- About -->
+  <section id="about" class="about-section">
+    <h2>ইদরাশ সম্পর্কে</h2>
+    <p id="aboutText"></p>
+  </section>
+
+</main>
+
+<!-- Footer -->
+<footer class="footer">
+
+  <h2>ইদরাশ</h2>
+
+  <p class="credit">
+    built by Rashidul islam
+  </p>
+
+  <p class="copyright"></p>
+
+</footer>
+
+<script type="module" src="script.js"></script>
+
+</body>
+</html>
