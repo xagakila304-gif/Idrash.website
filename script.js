@@ -1,527 +1,949 @@
 
-/* IDRASH - Digital Magazine */
+// ======================================
+// IDRASH - Complete Website JavaScript
+// Articles + Gallery + Videos + Admin
+// ======================================
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+  getAuth,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  getDocs,
+  doc,
+  updateDoc,
+  deleteDoc,
+  query,
+  orderBy,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ======================================
+// FIREBASE CONFIGURATION
+// ======================================
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBYTjsgmyTdR2B6NnteT58MP6ypVtfvf9uM",
+  authDomain: "idrash.firebaseapp.com",
+  databaseURL: "https://idrash-default-rtdb.firebaseio.com",
+  projectId: "idrash",
+  storageBucket: "idrash.firebasestorage.app",
+  messagingSenderId: "692133535826",
+  appId: "1:692133535826:web:95b8afd82a6817c9c6bf8b",
+  measurementId: "G-HZEJRZMSVF"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const ADMIN_UID = "ZCBAHKhlryTd7y6h2LKGnNRihFG3";
+
+// ======================================
+// HTML ELEMENTS
+// ======================================
+
+const $ = (id) => document.getElementById(id);
+
+const adminToggle = $("adminToggle");
+const adminPanel = $("adminPanel");
+
+const loginForm = $("loginForm");
+const loginEmail = $("loginEmail");
+const loginPassword = $("loginPassword");
+const logoutBtn = $("logoutBtn");
+
+const editorArea = $("editorArea");
+const statusMessage = $("statusMessage");
+
+const articleForm = $("articleForm");
+const articleId = $("articleId");
+const articleTitle = $("articleTitle");
+const articleCategory = $("articleCategory");
+const articleBody = $("articleBody");
+const publishBtn = $("publishBtn");
+const cancelEditBtn = $("cancelEditBtn");
+
+const galleryForm = $("galleryForm");
+const galleryId = $("galleryId");
+const galleryTitle = $("galleryTitle");
+const galleryImageUrl = $("galleryImageUrl");
+const gallerySubmitBtn = $("gallerySubmitBtn");
+const galleryCancelBtn = $("galleryCancelBtn");
+
+const videoForm = $("videoForm");
+const videoId = $("videoId");
+const videoTitle = $("videoTitle");
+const videoUrl = $("videoUrl");
+const videoSubmitBtn = $("videoSubmitBtn");
+const videoCancelBtn = $("videoCancelBtn");
+
+const articlesGrid = $("articlesGrid");
+const galleryGrid = $("galleryGrid");
+const videoGrid = $("videoGrid");
+const searchInput = $("searchInput");
+
+let isAdmin = false;
+
+// ======================================
+// COMMON FUNCTIONS
+// ======================================
+
+// Hidden attribute and CSS both handled
+function setHidden(element, hidden) {
+  if (!element) return;
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+  element.hidden = hidden;
+  element.style.display = hidden ? "none" : "";
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  font-family: Arial, "Noto Sans Bengali", sans-serif;
-  background: #f5f3ee;
-  color: #252525;
-  line-height: 1.7;
-}
-
-/* HEADER */
-
-.header {
-  background: #171b24;
-  color: white;
-}
-
-.topbar {
-  display: flex;
-  justify-content: space-between;
-  padding: 10px 6%;
-  font-size: 11px;
-  color: #c9c5bc;
-  border-bottom: 1px solid #353944;
-}
-
-.brand {
-  text-align: center;
-  padding: 28px 10px;
-}
-
-.brand h1 {
-  font-size: 46px;
-  color: #e8c98c;
-  letter-spacing: 3px;
-}
-
-.brand p {
-  font-size: 13px;
-  color: #eee;
-}
-
-.brand-tagline {
-  display: inline-block;
-  margin-top: 7px;
-  color: #b9a47d;
-  font-size: 10px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-}
-
-/* NAVBAR */
-
-.navbar {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-  border-top: 1px solid #393d46;
-  gap: 0;
-}
-
-.navbar a {
-  color: white;
-  text-decoration: none;
-  padding: 13px 15px;
-  font-size: 13px;
-  transition: 0.3s;
-}
-
-.navbar a:hover {
-  background: #c6a66c;
-  color: #171b24;
-}
-
-/* BUTTON */
-
-button {
-  background: #c6a66c;
-  color: #171b24;
-  border: none;
-  border-radius: 3px;
-  padding: 10px 17px;
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: bold;
-  transition: 0.3s;
-}
-
-button:hover {
-  background: #e8c98c;
-}
-
-button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-/* MAIN */
-
-.container {
-  width: 90%;
-  max-width: 1150px;
-  margin: 25px auto;
-}
-
-/* BREAKING NEWS */
-
-.breaking-section,
-.breaking {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  background: white;
-  border-left: 4px solid #c6a66c;
-  padding: 13px;
-  margin-bottom: 25px;
-  font-size: 13px;
-}
-
-.breaking-section h2,
-.breaking strong {
-  color: #9b773b;
-  font-size: 13px;
-}
-
-/* INTRO / HERO */
-
-.intro,
-.hero {
-  min-height: 300px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  background: #171b24;
-  border-radius: 5px;
-  padding: 40px 25px;
-  color: white;
-}
-
-.intro h2 {
-  color: #e8c98c;
-  font-size: 38px;
-  margin-bottom: 12px;
-}
-
-.intro p {
-  max-width: 650px;
-  color: #ddd;
-  font-size: 14px;
-}
-
-/* SECTION */
-
-.section {
-  margin: 55px 0;
-}
-
-.section-title {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 15px;
-  border-bottom: 1px solid #d7d2c8;
-  padding-bottom: 13px;
-  margin-bottom: 23px;
-}
-
-.section-title h2 {
-  font-size: 25px;
-  color: #252525;
-}
-
-.small-heading {
-  color: #a58248;
-  font-size: 10px;
-  letter-spacing: 2px;
-  font-weight: bold;
-}
-
-.english-title {
-  font-size: 12px;
-  color: #888;
-}
-
-/* CATEGORY */
-
-.category-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.category-list a {
-  display: inline-block;
-  background: #171b24;
-  color: #e8c98c;
-  text-decoration: none;
-  padding: 11px 22px;
-  border-radius: 3px;
-  font-size: 14px;
-  transition: 0.3s;
-}
-
-.category-list a:hover {
-  background: #c6a66c;
-  color: #171b24;
-}
-
-/* ARTICLE CARDS */
-
-.articles-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 22px;
-}
-
-.article-card {
-  background: white;
-  border: 1px solid #e8e4db;
-  padding: 22px;
-  transition: 0.3s;
-  overflow-wrap: anywhere;
-}
-
-.article-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 25px #00000012;
-}
-
-.article-card h3 {
-  font-size: 21px;
-  line-height: 1.5;
-  margin: 8px 0;
-  color: #171b24;
-}
-
-.article-category {
-  color: #a58248;
-  font-size: 12px;
-  font-weight: bold;
-}
+// Status message
+function showStatus(message, error = false) {
+  if (!statusMessage) return;
 
-.article-date {
-  color: #888;
-  font-size: 12px;
-  margin-bottom: 12px;
+  statusMessage.textContent = message;
+  statusMessage.style.color = error ? "#ff7777" : "#e8c98c";
 }
 
-.article-body {
-  color: #555;
-  font-size: 14px;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  margin: 12px 0;
-}
-
-.article-actions {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-top: 15px;
-}
-
-.article-actions .delete-btn {
-  background: #a83c3c;
-  color: white;
-}
-
-/* SEARCH AND FORM */
-
-input,
-select,
-textarea {
-  width: 100%;
-  padding: 12px;
-  margin: 8px 0;
-  border: 1px solid #d7d2c8;
-  border-radius: 3px;
-  background: white;
-  color: #252525;
-  font: inherit;
-}
-
-.section-title input {
-  max-width: 280px;
-}
-
-textarea {
-  min-height: 180px;
-  resize: vertical;
-}
-
-/* ADMIN PANEL */
-
-.admin-panel {
-  background: white;
-  border: 1px solid #e8e4db;
-  padding: 25px;
-  margin: 30px 0;
-}
-
-.admin-panel h2,
-.admin-panel h3 {
-  color: #171b24;
-  margin-bottom: 15px;
-}
-
-#statusMessage {
-  margin-top: 12px;
-  font-size: 13px;
-  overflow-wrap: anywhere;
-}
-
-/* GALLERY */
-
-.gallery-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 18px;
-}
-
-.gallery-grid img {
-  width: 100%;
-  height: auto;
-  display: block;
-  object-fit: cover;
-  border: 1px solid #e8e4db;
-}
-
-.gallery-item {
-  background: white;
-  padding: 10px;
-  border: 1px solid #e8e4db;
-}
-
-.gallery-item p {
-  font-size: 13px;
-  padding: 8px 3px;
-}
-
-/* MULTIMEDIA */
-
-.multimedia-section {
-  margin: 55px 0;
-}
-
-.video-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 22px;
-}
-
-.video-item {
-  background: white;
-  padding: 15px;
-  border: 1px solid #e8e4db;
-}
-
-.video-item video,
-.video-item iframe {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border: none;
-  display: block;
-  background: #171b24;
-}
+// Copyright
+const copyright = document.querySelector(".copyright");
 
-.video-item h3 {
-  font-size: 17px;
-  margin-top: 10px;
+if (copyright) {
+  copyright.textContent =
+    "© " + new Date().getFullYear() +
+    " IDRASH. All Rights Reserved.";
 }
-
-.media-placeholder {
-  background: white;
-  padding: 45px 20px;
-  text-align: center;
-  border: 1px solid #e5e0d6;
-}
-
-.media-placeholder h3 {
-  margin-bottom: 8px;
-}
-
-.media-placeholder p {
-  font-size: 13px;
-  color: #777;
-}
-
-/* ABOUT */
-
-.about-section {
-  background: #171b24;
-  color: white;
-  text-align: center;
-  padding: 45px 25px;
-  margin: 55px 0;
-}
-
-.about-section h2 {
-  color: #e8c98c;
-  font-size: 27px;
-  margin: 10px 0;
-}
-
-.about-section p {
-  max-width: 650px;
-  margin: auto;
-  color: #ddd;
-  font-size: 14px;
-}
-
-/* FOOTER */
-
-.footer {
-  background: #171b24;
-  color: white;
-  text-align: center;
-  padding: 35px 15px;
-}
-
-.footer h2 {
-  color: #e8c98c;
-  font-size: 30px;
-}
-
-.footer p {
-  font-size: 12px;
-  color: #ccc;
-  margin-top: 8px;
-}
-
-.footer-line {
-  width: 60px;
-  height: 2px;
-  background: #c6a66c;
-  margin: 20px auto;
-}
-
-.footer .credit {
-  color: #e8c98c;
-  font-weight: bold;
-  letter-spacing: 1px;
-}
-
-/* HIDDEN */
-
-[hidden] {
-  display: none !important;
-}
-
-/* MOBILE RESPONSIVE */
-
-@media (max-width: 700px) {
-  .topbar {
-    font-size: 9px;
-    padding: 8px 12px;
-  }
-
-  .brand {
-    padding: 20px 10px;
-  }
-
-  .brand h1 {
-    font-size: 38px;
-  }
-
-  .navbar a {
-    padding: 10px 9px;
-    font-size: 11px;
-  }
-
-  .container {
-    width: 93%;
-  }
-
-  .intro,
-  .hero {
-    min-height: 260px;
-    padding: 25px 18px;
-  }
-
-  .intro h2 {
-    font-size: 30px;
-  }
-
-  .articles-grid,
-  .video-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .gallery-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
 
-  .section-title h2 {
-    font-size: 21px;
-  }
+// URL validation
+function safeHttpsUrl(value) {
+  try {
+    const url = new URL(value.trim());
 
-  .section-title input {
-    max-width: 100%;
-  }
+    if (url.protocol !== "https:") return null;
 
-  .about-section {
-    padding: 35px 18px;
+    return url.href;
+  } catch {
+    return null;
   }
 }
 
-@media (max-width: 380px) {
-  .gallery-grid {
-    grid-template-columns: 1fr;
+// YouTube URL converter
+function getYouTubeEmbedUrl(value) {
+  try {
+    const url = new URL(value.trim());
+    const host = url.hostname.replace(/^www\./, "");
+
+    let videoId = "";
+
+    if (host === "youtu.be") {
+      videoId = url.pathname.split("/").filter(Boolean)[0] || "";
+    } else if (
+      host === "youtube.com" ||
+      host === "m.youtube.com" ||
+      host === "youtube-nocookie.com"
+    ) {
+      if (url.pathname === "/watch") {
+        videoId = url.searchParams.get("v") || "";
+      } else {
+        const parts = url.pathname.split("/").filter(Boolean);
+
+        if (["embed", "shorts", "live"].includes(parts[0])) {
+          videoId = parts[1] || "";
+        }
+      }
+    } else {
+      return null;
+    }
+
+    if (!/^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
+      return null;
+    }
+
+    return "https://www.youtube-nocookie.com/embed/" + videoId;
+
+  } catch {
+    return null;
   }
 }
+
+// Friendly login errors
+function getLoginErrorMessage(error) {
+  const code = error?.code || "";
+
+  const messages = {
+    "auth/invalid-credential":
+      "ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।",
+
+    "auth/user-not-found":
+      "এই ইমেইলে কোনো অ্যাকাউন্ট পাওয়া যায়নি।",
+
+    "auth/wrong-password":
+      "পাসওয়ার্ড সঠিক নয়।",
+
+    "auth/invalid-email":
+      "সঠিক ইমেইল ঠিকানা দাও।",
+
+    "auth/too-many-requests":
+      "অনেকবার চেষ্টা করা হয়েছে। কিছুক্ষণ পরে চেষ্টা করো।",
+
+    "auth/network-request-failed":
+      "ইন্টারনেট সংযোগ পরীক্ষা করো।",
+
+    "auth/operation-not-allowed":
+      "Firebase Email/Password Login চালু নেই।"
+  };
+
+  return messages[code] ||
+    "Login ব্যর্থ হয়েছে। আবার চেষ্টা করো।";
+}
+
+// ======================================
+// ADMIN PANEL TOGGLE
+// ======================================
+
+if (adminToggle && adminPanel) {
+  adminToggle.addEventListener("click", () => {
+    const shouldOpen = adminPanel.hidden;
+
+    setHidden(adminPanel, !shouldOpen);
+
+    if (shouldOpen) {
+      adminPanel.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    }
+  });
+}
+
+// ======================================
+// ADMIN LOGIN
+// ======================================
+
+if (loginForm) {
+  loginForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (!loginEmail || !loginPassword) return;
+
+    const submitButton =
+      loginForm.querySelector('button[type="submit"]');
+
+    try {
+      if (submitButton) submitButton.disabled = true;
+
+      showStatus("Login হচ্ছে...");
+
+      const result = await signInWithEmailAndPassword(
+        auth,
+        loginEmail.value.trim(),
+        loginPassword.value
+      );
+
+      if (result.user.uid !== ADMIN_UID) {
+        await signOut(auth);
+
+        showStatus("এই অ্যাকাউন্ট Admin নয়!", true);
+        return;
+      }
+
+      loginForm.reset();
+
+      showStatus("Admin Login সফল হয়েছে!");
+
+    } catch (error) {
+      console.error("Login Error:", error);
+      showStatus(getLoginErrorMessage(error), true);
+
+    } finally {
+      if (submitButton) submitButton.disabled = false;
+    }
+  });
+}
+
+// ======================================
+// ADMIN LOGOUT
+// ======================================
+
+if (logoutBtn) {
+  logoutBtn.addEventListener("click", async () => {
+    try {
+      await signOut(auth);
+      showStatus("Logout সফল হয়েছে!");
+
+    } catch (error) {
+      console.error("Logout Error:", error);
+      showStatus("Logout করা যায়নি।", true);
+    }
+  });
+}
+
+// ======================================
+// AUTHENTICATION STATE
+// ======================================
+
+onAuthStateChanged(
+  auth,
+
+  (user) => {
+    isAdmin = !!user && user.uid === ADMIN_UID;
+
+    // Update UI immediately
+    setHidden(loginForm, isAdmin);
+    setHidden(logoutBtn, !isAdmin);
+    setHidden(editorArea, !isAdmin);
+
+    if (adminToggle) {
+      adminToggle.textContent = isAdmin
+        ? "Admin Panel"
+        : "Admin Login";
+    }
+
+    // Reject non-admin accounts
+    if (user && !isAdmin) {
+      showStatus("এই অ্যাকাউন্ট Admin নয়!", true);
+
+      signOut(auth).catch((error) => {
+        console.error("Sign out Error:", error);
+      });
+
+      return;
+    }
+
+    // Load public content without blocking the UI
+    loadArticles();
+    loadGallery();
+    loadVideos();
+  },
+
+  (error) => {
+    console.error("Authentication State Error:", error);
+    showStatus("Authentication সমস্যা হয়েছে। পেজ Refresh করো।", true);
+  }
+);
+
+// ======================================
+// ARTICLES
+// ======================================
+
+async function loadArticles() {
+  if (!articlesGrid) return;
+
+  articlesGrid.innerHTML = "<p>লেখা লোড হচ্ছে...</p>";
+
+  try {
+    const q = query(
+      collection(db, "articles"),
+      orderBy("createdAt", "desc")
+    );
+
+    const snapshot = await getDocs(q);
+
+    articlesGrid.innerHTML = "";
+
+    if (snapshot.empty) {
+      articlesGrid.innerHTML =
+        "<p>এখনো কোনো লেখা প্রকাশিত হয়নি।</p>";
+      return;
+    }
+
+    snapshot.forEach((item) => {
+      const data = item.data();
+
+      const card = document.createElement("article");
+      card.className = "article-card";
+
+      const title = document.createElement("h3");
+      title.textContent = data.title || "শিরোনাম নেই";
+
+      const category = document.createElement("p");
+      category.className = "article-category";
+      category.textContent = data.category || "সাধারণ";
+
+      const body = document.createElement("p");
+      body.className = "article-body";
+      body.textContent = data.body || "";
+
+      setHidden(body, true);
+
+      const readBtn = document.createElement("button");
+      readBtn.type = "button";
+      readBtn.textContent = "বিস্তারিত পড়ুন";
+
+      readBtn.addEventListener("click", () => {
+        const shouldOpen = body.hidden;
+
+        setHidden(body, !shouldOpen);
+
+        readBtn.textContent = shouldOpen
+          ? "লেখা বন্ধ করুন"
+          : "বিস্তারিত পড়ুন";
+      });
+
+      card.append(title, category, body, readBtn);
+
+      if (isAdmin) {
+        const actions = document.createElement("div");
+        actions.className = "article-actions";
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.textContent = "সম্পাদনা";
+
+        editBtn.addEventListener("click", () => {
+          articleId.value = item.id;
+          articleTitle.value = data.title || "";
+          articleCategory.value = data.category || "সাধারণ";
+          articleBody.value = data.body || "";
+
+          publishBtn.textContent = "পরিবর্তন সংরক্ষণ";
+          setHidden(cancelEditBtn, false);
+
+          editorArea?.scrollIntoView({ behavior: "smooth" });
+        });
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.type = "button";
+        deleteBtn.textContent = "মুছে ফেলুন";
+
+        deleteBtn.addEventListener("click", async () => {
+          if (!isAdmin) return;
+
+          if (!confirm("এই লেখাটি মুছে ফেলতে চাও?")) return;
+
+          try {
+            await deleteDoc(doc(db, "articles", item.id));
+            showStatus("লেখা মুছে ফেলা হয়েছে!");
+            await loadArticles();
+
+          } catch (error) {
+            console.error(error);
+            showStatus("লেখা মুছতে সমস্যা হয়েছে।", true);
+          }
+        });
+
+        actions.append(editBtn, deleteBtn);
+        card.appendChild(actions);
+      }
+
+      articlesGrid.appendChild(card);
+    });
+
+    applySearch();
+
+  } catch (error) {
+    console.error("Articles Load Error:", error);
+
+    articlesGrid.innerHTML =
+      "<p>লেখা লোড করা যায়নি। পরে আবার চেষ্টা করো।</p>";
+  }
+}
+
+// ======================================
+// PUBLISH / UPDATE ARTICLE
+// ======================================
+
+if (articleForm) {
+  articleForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (!isAdmin) {
+      showStatus("প্রথমে Admin Login করো।", true);
+      return;
+    }
+
+    const title = articleTitle.value.trim();
+    const category = articleCategory.value;
+    const body = articleBody.value.trim();
+
+    if (!title || !body) {
+      showStatus("শিরোনাম ও লেখা পূরণ করো।", true);
+      return;
+    }
+
+    try {
+      publishBtn.disabled = true;
+      showStatus("লেখা সংরক্ষণ হচ্ছে...");
+
+      const data = {
+        title,
+        category,
+        body,
+        updatedAt: serverTimestamp()
+      };
+
+      if (articleId.value) {
+        await updateDoc(
+          doc(db, "articles", articleId.value),
+          data
+        );
+
+        showStatus("লেখা আপডেট হয়েছে!");
+
+      } else {
+        data.createdAt = serverTimestamp();
+
+        await addDoc(collection(db, "articles"), data);
+
+        showStatus("নতুন লেখা প্রকাশ হয়েছে!");
+      }
+
+      articleForm.reset();
+      articleId.value = "";
+
+      publishBtn.textContent = "প্রকাশ করুন";
+      setHidden(cancelEditBtn, true);
+
+      await loadArticles();
+
+    } catch (error) {
+      console.error("Article Save Error:", error);
+      showStatus("লেখা সংরক্ষণ করা যায়নি।", true);
+
+    } finally {
+      publishBtn.disabled = false;
+    }
+  });
+}
+
+// Cancel article edit
+if (cancelEditBtn) {
+  cancelEditBtn.addEventListener("click", () => {
+    articleForm.reset();
+    articleId.value = "";
+
+    publishBtn.textContent = "প্রকাশ করুন";
+    setHidden(cancelEditBtn, true);
+
+    showStatus("সম্পাদনা বাতিল হয়েছে।");
+  });
+}
+
+// ======================================
+// ARTICLE SEARCH
+// ======================================
+
+function applySearch() {
+  if (!articlesGrid) return;
+
+  const value = searchInput
+    ? searchInput.value.trim().toLowerCase()
+    : "";
+
+  articlesGrid.querySelectorAll(".article-card").forEach((card) => {
+    card.hidden =
+      !card.textContent.toLowerCase().includes(value);
+  });
+}
+
+if (searchInput) {
+  searchInput.addEventListener("input", applySearch);
+}
+
+// ======================================
+// CATEGORY FILTER
+// ======================================
+
+document.querySelectorAll("[data-category]").forEach((link) => {
+  link.addEventListener("click", () => {
+    const selected = link.dataset.category;
+
+    if (!articlesGrid) return;
+
+    if (searchInput) searchInput.value = "";
+
+    articlesGrid.querySelectorAll(".article-card").forEach((card) => {
+      const category = card.querySelector(".article-category");
+
+      card.hidden =
+        !category ||
+        category.textContent.trim() !== selected;
+    });
+  });
+});
+
+// ======================================
+// GALLERY
+// ======================================
+
+async function loadGallery() {
+  if (!galleryGrid) return;
+
+  galleryGrid.innerHTML = "<p>ছবি লোড হচ্ছে...</p>";
+
+  try {
+    const q = query(
+      collection(db, "gallery"),
+      orderBy("createdAt", "desc")
+    );
+
+    const snapshot = await getDocs(q);
+
+    galleryGrid.innerHTML = "";
+
+    if (snapshot.empty) {
+      galleryGrid.innerHTML =
+        "<p>এখনো কোনো ছবি যোগ করা হয়নি।</p>";
+      return;
+    }
+
+    snapshot.forEach((item) => {
+      const data = item.data();
+
+      const card = document.createElement("div");
+      card.className = "gallery-item";
+
+      const image = document.createElement("img");
+      image.src = data.imageUrl || "";
+      image.alt = data.title || "IDRASH Gallery";
+      image.loading = "lazy";
+
+      image.onerror = () => {
+        image.alt = "ছবি লোড করা যায়নি";
+      };
+
+      const title = document.createElement("h3");
+      title.textContent = data.title || "ছবি";
+
+      card.append(image, title);
+
+      if (isAdmin) {
+        const actions = document.createElement("div");
+        actions.className = "article-actions";
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.textContent = "সম্পাদনা";
+
+        editBtn.addEventListener("click", () => {
+          galleryId.value = item.id;
+          galleryTitle.value = data.title || "";
+          galleryImageUrl.value = data.imageUrl || "";
+
+          gallerySubmitBtn.textContent = "পরিবর্তন সংরক্ষণ";
+          setHidden(galleryCancelBtn, false);
+
+          editorArea?.scrollIntoView({ behavior: "smooth" });
+        });
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.type = "button";
+        deleteBtn.textContent = "মুছে ফেলুন";
+
+        deleteBtn.addEventListener("click", async () => {
+          if (!isAdmin) return;
+
+          if (!confirm("এই ছবিটি মুছে ফেলতে চাও?")) return;
+
+          try {
+            await deleteDoc(doc(db, "gallery", item.id));
+            showStatus("ছবি মুছে ফেলা হয়েছে!");
+            await loadGallery();
+
+          } catch (error) {
+            console.error(error);
+            showStatus("ছবি মুছতে সমস্যা হয়েছে।", true);
+          }
+        });
+
+        actions.append(editBtn, deleteBtn);
+        card.appendChild(actions);
+      }
+
+      galleryGrid.appendChild(card);
+    });
+
+  } catch (error) {
+    console.error("Gallery Load Error:", error);
+
+    galleryGrid.innerHTML =
+      "<p>ছবি লোড করা যায়নি। পরে আবার চেষ্টা করো।</p>";
+  }
+}
+
+// ======================================
+// PUBLISH / UPDATE GALLERY IMAGE
+// ======================================
+
+if (galleryForm) {
+  galleryForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (!isAdmin) {
+      showStatus("প্রথমে Admin Login করো।", true);
+      return;
+    }
+
+    const title = galleryTitle.value.trim();
+    const imageUrl = safeHttpsUrl(galleryImageUrl.value);
+
+    if (!title || !imageUrl) {
+      showStatus("সঠিক নাম ও HTTPS ছবির লিংক দাও।", true);
+      return;
+    }
+
+    try {
+      gallerySubmitBtn.disabled = true;
+      showStatus("ছবি সংরক্ষণ হচ্ছে...");
+
+      const data = {
+        title,
+        imageUrl,
+        updatedAt: serverTimestamp()
+      };
+
+      if (galleryId.value) {
+        await updateDoc(
+          doc(db, "gallery", galleryId.value),
+          data
+        );
+
+        showStatus("ছবি আপডেট হয়েছে!");
+
+      } else {
+        data.createdAt = serverTimestamp();
+
+        await addDoc(collection(db, "gallery"), data);
+
+        showStatus("ছবি গ্যালারিতে প্রকাশ হয়েছে!");
+      }
+
+      galleryForm.reset();
+      galleryId.value = "";
+
+      gallerySubmitBtn.textContent = "ছবি প্রকাশ করুন";
+      setHidden(galleryCancelBtn, true);
+
+      await loadGallery();
+
+    } catch (error) {
+      console.error("Gallery Save Error:", error);
+      showStatus("ছবি সংরক্ষণ করা যায়নি।", true);
+
+    } finally {
+      gallerySubmitBtn.disabled = false;
+    }
+  });
+}
+
+// Cancel gallery edit
+if (galleryCancelBtn) {
+  galleryCancelBtn.addEventListener("click", () => {
+    galleryForm.reset();
+    galleryId.value = "";
+
+    gallerySubmitBtn.textContent = "ছবি প্রকাশ করুন";
+    setHidden(galleryCancelBtn, true);
+
+    showStatus("ছবি সম্পাদনা বাতিল হয়েছে।");
+  });
+}
+
+// ======================================
+// VIDEOS
+// ======================================
+
+async function loadVideos() {
+  if (!videoGrid) return;
+
+  videoGrid.innerHTML = "<p>ভিডিও লোড হচ্ছে...</p>";
+
+  try {
+    const q = query(
+      collection(db, "videos"),
+      orderBy("createdAt", "desc")
+    );
+
+    const snapshot = await getDocs(q);
+
+    videoGrid.innerHTML = "";
+
+    if (snapshot.empty) {
+      videoGrid.innerHTML =
+        "<p>এখনো কোনো ভিডিও যোগ করা হয়নি।</p>";
+      return;
+    }
+
+    snapshot.forEach((item) => {
+      const data = item.data();
+
+      const card = document.createElement("div");
+      card.className = "video-item";
+
+      const title = document.createElement("h3");
+      title.textContent = data.title || "ভিডিও";
+
+      const frame = document.createElement("iframe");
+      frame.src =
+        data.embedUrl || getYouTubeEmbedUrl(data.videoUrl || "") || "";
+
+      frame.title = data.title || "IDRASH Video";
+      frame.loading = "lazy";
+      frame.setAttribute("allowfullscreen", "");
+
+      frame.setAttribute(
+        "allow",
+        "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+      );
+
+      frame.referrerPolicy = "strict-origin-when-cross-origin";
+
+      card.append(title, frame);
+
+      if (isAdmin) {
+        const actions = document.createElement("div");
+        actions.className = "article-actions";
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.textContent = "সম্পাদনা";
+
+        editBtn.addEventListener("click", () => {
+          videoId.value = item.id;
+          videoTitle.value = data.title || "";
+          videoUrl.value = data.videoUrl || "";
+
+          videoSubmitBtn.textContent = "পরিবর্তন সংরক্ষণ";
+          setHidden(videoCancelBtn, false);
+
+          editorArea?.scrollIntoView({ behavior: "smooth" });
+        });
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.type = "button";
+        deleteBtn.textContent = "মুছে ফেলুন";
+
+        deleteBtn.addEventListener("click", async () => {
+          if (!isAdmin) return;
+
+          if (!confirm("এই ভিডিওটি মুছে ফেলতে চাও?")) return;
+
+          try {
+            await deleteDoc(doc(db, "videos", item.id));
+            showStatus("ভিডিও মুছে ফেলা হয়েছে!");
+            await loadVideos();
+
+          } catch (error) {
+            console.error(error);
+            showStatus("ভিডিও মুছতে সমস্যা হয়েছে।", true);
+          }
+        });
+
+        actions.append(editBtn, deleteBtn);
+        card.appendChild(actions);
+      }
+
+      videoGrid.appendChild(card);
+    });
+
+  } catch (error) {
+    console.error("Videos Load Error:", error);
+
+    videoGrid.innerHTML =
+      "<p>ভিডিও লোড করা যায়নি। পরে আবার চেষ্টা করো।</p>";
+  }
+}
+
+// ======================================
+// PUBLISH / UPDATE VIDEO
+// ======================================
+
+if (videoForm) {
+  videoForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (!isAdmin) {
+      showStatus("প্রথমে Admin Login করো।", true);
+      return;
+    }
+
+    const title = videoTitle.value.trim();
+    const originalUrl = safeHttpsUrl(videoUrl.value);
+    const embedUrl = getYouTubeEmbedUrl(videoUrl.value);
+
+    if (!title || !originalUrl || !embedUrl) {
+      showStatus("সঠিক YouTube ভিডিও লিংক দাও।", true);
+      return;
+    }
+
+    try {
+      videoSubmitBtn.disabled = true;
+      showStatus("ভিডিও সংরক্ষণ হচ্ছে...");
+
+      const data = {
+        title,
+        videoUrl: originalUrl,
+        embedUrl,
+        updatedAt: serverTimestamp()
+      };
+
+      if (videoId.value) {
+        await updateDoc(
+          doc(db, "videos", videoId.value),
+          data
+        );
+
+        showStatus("ভিডিও আপডেট হয়েছে!");
+
+      } else {
+        data.createdAt = serverTimestamp();
+
+        await addDoc(collection(db, "videos"), data);
+
+        showStatus("ভিডিও প্রকাশ হয়েছে!");
+      }
+
+      videoForm.reset();
+      videoId.value = "";
+
+      videoSubmitBtn.textContent = "ভিডিও প্রকাশ করুন";
+      setHidden(videoCancelBtn, true);
+
+      await loadVideos();
+
+    } catch (error) {
+      console.error("Video Save Error:", error);
+      showStatus("ভিডিও সংরক্ষণ করা যায়নি।", true);
+
+    } finally {
+      videoSubmitBtn.disabled = false;
+    }
+  });
+}
+
+// Cancel video edit
+if (videoCancelBtn) {
+  videoCancelBtn.addEventListener("click", () => {
+    videoForm.reset();
+    videoId.value = "";
+
+    videoSubmitBtn.textContent = "ভিডিও প্রকাশ করুন";
+    setHidden(videoCancelBtn, true);
+
+    showStatus("ভিডিও সম্পাদনা বাতিল হয়েছে।");
+  });
+}
+
+// ======================================
+// NAVIGATION
+// ======================================
+
+document.querySelectorAll(".navbar a").forEach((link) => {
+  link.addEventListener("click", () => {
+    console.log("Navigation:", link.textContent.trim());
+  });
+});
+
+// ======================================
+// START
+// ======================================
+
+console.log("IDRASH Website Ready!");
